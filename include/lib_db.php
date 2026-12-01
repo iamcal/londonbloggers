@@ -53,6 +53,13 @@
 		);
 	}
 
+	# for queries that change rows. The pages have always called it, but it went missing in the
+	# 2018 rewrite of this library, so until 2026-12-01 those calls stopped with a fatal error.
+	function db_write($sql, $bind=array()){
+
+		return db_query($sql, $bind);
+	}
+
 	function db_fetch($sql, $bind=array()){
 
 		$ret = db_query($sql, $bind);
