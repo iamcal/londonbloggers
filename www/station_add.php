@@ -2,6 +2,14 @@
 	include("../include/init.php");
 
 	loadlib('blogs');
+	loadlib('recaptcha');
+
+
+	#
+	# the "I'm not a robot" checkbox, or until its keys are set up (config.php), a sum
+	#
+
+	$smarty->assign('recaptcha', recaptcha_enabled());
 
 
 	#
@@ -60,7 +68,7 @@
 		# url validation
 		#
 
-		if (!preg_match('!^http://.!i', StripSlashes($hash['blog_url']))){
+		if (!preg_match('!^https?://.!i', StripSlashes($hash['blog_url']))){
 			$ok = 0;
 			$smarty->assign('error_url_http', 1);
 		}
@@ -96,7 +104,16 @@
 		#
 
 		if ($ok){
-			if (trim($_POST['prove'] ?? '') != '7'){
+
+			if (recaptcha_enabled()){
+
+				if (!recaptcha_check($_POST['g-recaptcha-response'] ?? '')){
+
+					$ok = 0;
+					$smarty->assign('error_recaptcha', 1);
+				}
+
+			}else if (trim($_POST['prove'] ?? '') != '7'){
 
 				$ok = 0;
 				$smarty->assign('error_prove', 1);

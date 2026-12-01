@@ -23,7 +23,7 @@
 			<p class="error">We already have a different weblog registered using that email address.</p>
 {/if}
 {if isset($error_url_http)}
-			<p class="error">Your URL must start with <tt>http://</tt>.</p>
+			<p class="error">Your URL must start with <tt>https://</tt> or <tt>http://</tt>.</p>
 {/if}
 
 
