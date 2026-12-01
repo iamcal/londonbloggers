@@ -5,3 +5,5 @@ secrets/duo_secret_key
 secrets/crumb_secret
 templates_c/*.php
 /vendor
+secrets/recaptcha_site_key
+secrets/recaptcha_secret_key

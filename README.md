@@ -21,3 +21,10 @@ Once it's finished, it'll be live at
     ./install.php https://github.com/iamcal/londonbloggers
 
 You'll also need to put the duo secret into `secrets/duo_secret_key`
+
+For the "I'm not a robot" checkbox on the report form, create a reCAPTCHA v2 checkbox key for the
+site's domain at https://www.google.com/recaptcha/admin and put its site key in
+`secrets/recaptcha_site_key` and its secret key in `secrets/recaptcha_secret_key`. Without them,
+the form asks a sum instead.
+
+Reports from that form are kept in the `tube_weblog_reports` table and reviewed at `/admin/reports.php`.

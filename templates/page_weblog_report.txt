@@ -24,10 +24,18 @@
 
 			<p><textarea style="width: 100%; height: 100px;" wrap="virtual" name="extra">{($smarty.post.extra ?? '')|escape}</textarea></p>
 
+{if $recaptcha}
+			<script src="https://www.google.com/recaptcha/api.js" async defer></script>
+{if isset($error_recaptcha)}
+			<p style="color: #c00">Please tick the box to show you're not a robot.</p>
+{/if}
+			<div class="g-recaptcha" data-sitekey="{$cfg.recaptcha_site_key|escape}" style="margin: 1em 0"></div>
+{else}
 			<p>
 				Prove you're human - enter the answer to 3+4:<br />
 				<input type="text" name="prove" style="width: 100%;{if isset($error_prove)} background-color: red; color: white;{/if}" value="{($smarty.post.prove ?? '')|escape}">
 			</p>
+{/if}
 
 			<p><input type="submit" value="Report this Entry"></p>
 

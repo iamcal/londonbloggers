@@ -30,4 +30,11 @@
 
 	$GLOBALS['cfg']['admin_email'] = 'cal@iamcal.com';
 
+	# Google reCAPTCHA v2 (the "I'm not a robot" checkbox) on the report form, with keys from
+	# https://www.google.com/recaptcha/admin. Until both files exist, the form asks a sum instead.
+	foreach (array('recaptcha_site_key', 'recaptcha_secret_key') as $recaptcha_key){
+		$recaptcha_file = $cfg['abs_root_path']."/secrets/$recaptcha_key";
+		$GLOBALS['cfg'][$recaptcha_key] = is_file($recaptcha_file) ? trim(file_get_contents($recaptcha_file)) : '';
+	}
+
 	$GLOBALS['cfg']['data_rev'] = 2;

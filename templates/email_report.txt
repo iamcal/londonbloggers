@@ -1,9 +1,17 @@
-{assign var='email_subject' value='[London Bloggers] Spam report'}
+{email_subject}[London Bloggers] Spam report: {$weblog.blog_name|truncate:60} (weblog {$weblog.id}){/email_subject}
+Someone used the "Report this entry" form to report a weblog in the
+directory as spam.
 
-URL: {$cfg.abs_root_url}weblogs/{$weblog.id}/
-Extra:
+Weblog:  {$weblog.blog_name}
+         {$weblog.blog_url}
+Listing: {$cfg.abs_root_url}weblogs/{$weblog.id}/
 
-{($smarty.post.extra ?? '')|trim}
+Their notes:
+
+{$notes|default:'(none)'}
+
+Open reports for this weblog: {$open_reports}. To dismiss them, or remove
+the weblog: {$cfg.abs_root_url}admin/reports.php
 
 ------------------------------------------------------------------
 {$cfg.abs_root_url}

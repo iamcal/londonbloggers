@@ -1,0 +1,93 @@
+{"Content-type: text/html; charset=UTF-8"|header}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Admin - Reports</title>
+<style>{literal}
+body { font-family: sans-serif; font-size: 14px; margin: 1em 2em; max-width: 60em; }
+.weblog { border: 1px solid #ccc; margin: 1em 0; padding: 0 1em 1em; }
+.weblog h2 { font-size: 16px; }
+.meta { color: #666; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+td, th { border-top: 1px solid #ddd; padding: 4px 8px; text-align: left; vertical-align: top; }
+td.when { white-space: nowrap; width: 9em; }
+.notes { white-space: pre-wrap; word-break: break-word; }
+.none { color: #999; font-style: italic; }
+.done { background-color: #cfc; border: 1px solid #9c9; padding: 0.5em 1em; }
+button { margin-right: 1em; }
+{/literal}</style>
+</head>
+<body>
+
+<h1>Reports</h1>
+
+<p>From the "Report this entry" form on each weblog's page. Times are Pacific.</p>
+
+{if $done}
+<p class="done">Closed the open reports for weblog {$done}.</p>
+{/if}
+
+{if !$groups}
+<p>No open reports.</p>
+{/if}
+
+{foreach from=$groups item='g'}
+<div class="weblog">
+{if $g.weblog}
+	<h2>{$g.weblog.blog_name|escape} (weblog {$g.weblog_id})</h2>
+	<p>
+		<a href="/weblogs/{$g.weblog_id}/">Its listing</a> &middot;
+		<a href="{$g.weblog.blog_url|escape}" rel="noreferrer nofollow">{$g.weblog.blog_url|escape}</a><br />
+		<span class="meta">By {$g.weblog.name|escape}, added {'Y-m-d'|date:$g.weblog.date_create}</span>
+	</p>
+{if $g.weblog.about}
+	<p class="meta">{$g.weblog.about|truncate:300|escape}</p>
+{/if}
+{else}
+	<h2>Weblog {$g.weblog_id} (no longer in the directory)</h2>
+{/if}
+
+	<table>
+		<tr><th>Reported</th><th>Notes</th><th>From</th></tr>
+{foreach from=$g.reports item='r'}
+		<tr>
+			<td class="when">{'Y-m-d H:i'|date:$r.date_create}</td>
+			<td>{if $r.notes}<div class="notes">{$r.notes|escape}</div>{else}<span class="none">none</span>{/if}</td>
+			<td>{$r.ip|escape}</td>
+		</tr>
+{/foreach}
+{if $g.older}
+		<tr><td colspan="3" class="none">and {$g.older} older</td></tr>
+{/if}
+	</table>
+
+	<form action="reports.php" method="post">
+		<input type="hidden" name="weblog_id" value="{$g.weblog_id}" />
+		<input type="hidden" name="max_id" value="{$g.max_id}" />
+		<button type="submit" name="action" value="dismiss">Dismiss {if $g.count == 1}the report{else}all {$g.count} reports{/if}</button>
+{if $g.weblog}
+		<button type="submit" name="action" value="remove" onclick="return confirm('Delete this weblog from the directory? This can\'t be undone.');">Remove the weblog</button>
+{/if}
+	</form>
+</div>
+{/foreach}
+
+{if $closed}
+<h2>Recently closed</h2>
+
+<table>
+	<tr><th>Closed</th><th>Weblog</th><th>Notes</th><th>Outcome</th></tr>
+{foreach from=$closed item='r'}
+	<tr>
+		<td class="when">{'Y-m-d H:i'|date:$r.date_closed}</td>
+		<td>{if $r.blog_name}<a href="/weblogs/{$r.weblog_id}/">{$r.blog_name|escape}</a>{else}weblog {$r.weblog_id}{/if}</td>
+		<td>{if $r.notes}<div class="notes">{$r.notes|truncate:200|escape}</div>{else}<span class="none">none</span>{/if}</td>
+		<td>{$r.status|escape}</td>
+	</tr>
+{/foreach}
+</table>
+{/if}
+
+</body>
+</html>
