@@ -63,7 +63,17 @@ window.onload = function(){ldelim}
 		<div class="section">
 
 			<h2>Photos</h2>
-			<script type="text/javascript" src="/photos/{$station.tag}/"></script>
+			<div id="photos" data-tag="{$station.tag|escape}"><span style="color: #999">Loading photos from flickr...</span></div>
+			<script type="text/javascript">
+			// fetched once the page has loaded, as getting them from flickr takes a moment
+			window.addEventListener('load', function(){
+				var box = document.getElementById('photos');
+				fetch('/photos/' + encodeURIComponent(box.getAttribute('data-tag')) + '/?format=html')
+					.then(function(res){ if (!res.ok) throw res.status; return res.text(); })
+					.then(function(html){ box.innerHTML = html; })
+					.catch(function(){ box.innerHTML = 'Couldn\'t load photos from flickr just now.'; });
+			});
+			</script>
 
 		</div>
 	</div>

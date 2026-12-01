@@ -91,10 +91,11 @@
 
 
 	#
-	# test mode just returns the html. easier for seeing the raw html
+	# format=html returns just the html, which the station page fetches once it has
+	# loaded (test=1 too, for seeing the raw html)
 	#
 
-	if ($_GET['test'] ?? null){
+	if (($_GET['format'] ?? null) === 'html' || ($_GET['test'] ?? null)){
 		$smarty->display('inc_photos_html.txt');
 		exit;
 	}
