@@ -1,4 +1,4 @@
-{"Content-type: text/plain; charset=UTF-8"|header}
+{"Content-type: text/javascript; charset=UTF-8"|header}
 {capture assign='html'}{include file='inc_photos_html.txt'}{/capture}
 var html = '{$html|trim|escape:'javascript'}';
 
