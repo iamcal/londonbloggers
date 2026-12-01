@@ -1,4 +1,4 @@
-{assign var='email_subject' value='[London Bloggers] Password Reset'}
+{email_subject}[London Bloggers] Password reset for {$row.blog_name|truncate:60}{/email_subject}
 
 Hi {$row.name},
 

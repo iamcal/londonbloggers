@@ -57,11 +57,14 @@
 
 
 		#
-		# subject and message come from a smarty template
+		# subject and message come from a smarty template, which sets the subject with
+		# {email_subject} (below)
 		#
 
+		$GLOBALS['email_subject'] = null;
+
 		$message = trim($GLOBALS['smarty']->fetch($args['template']));
-		$subject = trim($GLOBALS['smarty']->getTemplateVars('email_subject'));
+		$subject = $GLOBALS['email_subject'] ?? $GLOBALS['cfg']['email_from_name'];
 
 		$message = email_format_body($message);
 		$subject = email_quoted_printable($subject);
@@ -75,6 +78,29 @@
 
 		mail($args['to_email'], $subject, $message, email_format_headers($headers), $GLOBALS['cfg']['auto_email_args']);
 	}
+
+	#########################################################################################
+
+	#
+	# {email_subject}[London Bloggers] Spam report: {$weblog.blog_name}{/email_subject} in an
+	# email template sets the email's subject to what's between the tags (on one line), and
+	# outputs nothing. It sets a global for email_send() to read, since Smarty 3 and later
+	# keep a template's {assign} to that template: the email_subject variable the templates
+	# used to {assign} never reached email_send(), so every subject was blank.
+	#
+
+	function email_subject_block($params, $content, $template, &$repeat){
+
+		# called for the opening tag too, with no content
+		if (isset($content)){
+
+			$GLOBALS['email_subject'] = trim(preg_replace('/\s+/u', ' ', $content));
+		}
+
+		return '';
+	}
+
+	$GLOBALS['smarty']->registerPlugin('block', 'email_subject', 'email_subject_block');
 
 	#########################################################################################
 
