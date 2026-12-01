@@ -37,12 +37,13 @@
 		# check we got the required fields
 		#
 
+		# not escaped: db_insert() binds them (escaping them stored the backslashes)
 		$hash = array(
-			'blog_name'	=> AddSlashes(trim($_POST['blog_name'] ?? '')),
-			'blog_url'	=> AddSlashes(trim($_POST['blog_url'] ?? '')),
-			'name'		=> AddSlashes(trim($_POST['name'] ?? '')),
-			'email'		=> AddSlashes(trim(StrToLower($_POST['email'] ?? ''))),
-			'about'		=> AddSlashes(trim($_POST['about'] ?? '')),
+			'blog_name'	=> trim($_POST['blog_name'] ?? ''),
+			'blog_url'	=> trim($_POST['blog_url'] ?? ''),
+			'name'		=> trim($_POST['name'] ?? ''),
+			'email'		=> trim(StrToLower($_POST['email'] ?? '')),
+			'about'		=> trim($_POST['about'] ?? ''),
 			'password'	=> trim($_POST['password'] ?? ''),
 		);
 
@@ -60,7 +61,7 @@
 		# the hash always has length, even if the password is empty
 		#
 
-		$hash['password_hash'] = AddSlashes(blog_hash_password($hash['password']));
+		$hash['password_hash'] = blog_hash_password($hash['password']);
 		unset($hash['password']);
 
 
@@ -68,7 +69,7 @@
 		# url validation
 		#
 
-		if (!preg_match('!^https?://.!i', StripSlashes($hash['blog_url']))){
+		if (!preg_match('!^https?://.!i', $hash['blog_url'])){
 			$ok = 0;
 			$smarty->assign('error_url_http', 1);
 		}
@@ -90,7 +91,7 @@
 
 		if ($ok){
 
-			$temp = db_single(db_fetch("SELECT * FROM tube_weblogs WHERE email='$hash[email]'"));
+			$temp = db_single(db_fetch("SELECT * FROM tube_weblogs WHERE email=:email", array('email' => $hash['email'])));
 			if ($temp['id'] ?? null){
 
 				$ok = 0;

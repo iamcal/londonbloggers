@@ -56,12 +56,14 @@
 		# start to build the update hash
 		#
 
+		# not escaped: db_update() binds them (escaping them stored the backslashes, a
+		# layer more each time a weblog was edited)
 		$hash = array(
-			'blog_name'	=> AddSlashes(trim($_POST['blog_name'] ?? '')),
-			'blog_url'	=> AddSlashes(trim($_POST['blog_url'] ?? '')),
-			'name'		=> AddSlashes(trim($_POST['name'] ?? '')),
-			'email'		=> AddSlashes(trim(StrToLower($_POST['email'] ?? ''))),
-			'about'		=> AddSlashes(trim($_POST['about'] ?? '')),
+			'blog_name'	=> trim($_POST['blog_name'] ?? ''),
+			'blog_url'	=> trim($_POST['blog_url'] ?? ''),
+			'name'		=> trim($_POST['name'] ?? ''),
+			'email'		=> trim(StrToLower($_POST['email'] ?? '')),
+			'about'		=> trim($_POST['about'] ?? ''),
 		);
 
 		$ok = 1;
@@ -98,7 +100,7 @@
 
 		if ($ok){
 
-			$temp = db_single(db_fetch("SELECT * FROM tube_weblogs WHERE email='$hash[email]' AND id!=$weblog[id]"));
+			$temp = db_single(db_fetch("SELECT * FROM tube_weblogs WHERE email=:email AND id!=".intval($weblog['id']), array('email' => $hash['email'])));
 			if ($temp['id'] ?? null){
 
 				$ok = 0;

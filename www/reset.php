@@ -36,7 +36,7 @@
 		if (strlen($password)){
 
 			db_update('tube_weblogs', array(
-				'password_hash'	=> AddSlashes(blog_hash_password($password)),
+				'password_hash'	=> blog_hash_password($password),
 			), "id=$weblog[id]");
 
 

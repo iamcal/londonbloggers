@@ -131,7 +131,7 @@
 		}
 
 		db_update('tube_stations', array(
-			'location' => AddSlashes(serialize($location)),
+			'location' => serialize($location),
 		), "id=$id_enc");
 
 		api_reply(array(
@@ -199,7 +199,7 @@
 		);
 
 		db_update('tube_stations', array(
-			'location' => AddSlashes(serialize($location)),
+			'location' => serialize($location),
 		), "id=$id_enc");
 
 		api_reply(array(
