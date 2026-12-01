@@ -1,6 +1,8 @@
 <?php
 	include("../../include/init.php");
 
+	loadlib('admin');
+
 
 	#
 	# Reports from the "Report this entry" form (weblog_report.php), grouped by weblog. A
@@ -15,9 +17,7 @@
 
 	if (($_SERVER['REQUEST_METHOD'] ?? '') == 'POST'){
 
-		# only from this page: the admin login is a cookie, which a form on another site sends too
-		$origin = $_SERVER['HTTP_ORIGIN'] ?? preg_replace('!^(https?://[^/]+).*$!s', '$1', $_SERVER['HTTP_REFERER'] ?? '');
-		if ($origin !== 'https://'.parse_url($cfg['abs_root_url'], PHP_URL_HOST)) error_403();
+		admin_check_origin();
 
 		$weblog_id = intval($_POST['weblog_id'] ?? 0);
 		$action = $_POST['action'] ?? '';
@@ -46,6 +46,9 @@
 		header("Location: reports.php?done=$weblog_id");
 		exit;
 	}
+
+
+	admin_page('reports');
 
 
 	#

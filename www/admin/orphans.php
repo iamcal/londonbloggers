@@ -68,20 +68,12 @@
 	# output
 	#
 
-	echo "Blogs without stations: ";
-	foreach ($blogs_without_stations as $id){
-		echo "<a href=\"/weblogs/{$id}/\">$id</a>, ";
-	}
-	echo "<hr>\n";
+	loadlib('admin');
+	admin_page('orphans');
 
-	echo "links_to_dead_weblogs: ";
-	foreach ($links_to_dead_weblogs as $id){
-		echo "$id, ";
-	}
-	echo "<hr>\n";
+	$smarty->assign('blogs_without_stations', $blogs_without_stations);
+	$smarty->assign('links_to_dead_weblogs', $links_to_dead_weblogs);
+	$smarty->assign('links_to_dead_stations', $links_to_dead_stations);
 
-	echo "links_to_dead_stations: ";
-	foreach ($links_to_dead_stations as $id){
-		echo "$id, ";
-	}
+	$smarty->display('page_admin_orphans.txt');
 

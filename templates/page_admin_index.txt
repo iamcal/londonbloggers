@@ -1,0 +1,72 @@
+{include file='inc_admin_head.txt' admin_title='Admin'}
+<style>{literal}
+.tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(16em, 1fr)); gap: 12px; margin: 1em 0 2em; }
+.tool { display: block; border: 1px solid #ccd3da; border-radius: 6px; padding: 12px 14px; color: inherit; text-decoration: none; }
+.tool:hover { border-color: #1a5fb4; background: #f5f8fc; }
+.tool h2 { margin: 0 0 6px; color: #1a5fb4; }
+.tool p { margin: 0 0 6px; }
+.tool .stat { font-weight: bold; margin: 8px 0 0; }
+.tool .warn { color: #8a5a00; font-size: 13px; }
+.scripts li { margin-bottom: 4px; }
+{/literal}</style>
+
+<h1>Admin</h1>
+
+<p class="meta">{$weblogs|number_format} weblogs in the directory, the newest added {'Y-m-d'|date:$newest}.</p>
+
+<div class="tools">
+
+	<a class="tool" href="reports.php">
+		<h2>Reports</h2>
+		<p>What visitors sent with the "Report this entry" form, grouped by weblog. Dismiss them, or remove the weblog.</p>
+		<p class="stat">{if $admin_open_reports}{$admin_open_reports} open{else}None open{/if}</p>
+	</a>
+
+	<a class="tool" href="review.php">
+		<h2>Review queue</h2>
+		<p>Weblogs not yet marked OK, newest first, 20 at a time. Mark each OK, or Spam, which deletes it.</p>
+		<p class="stat">{$unreviewed|number_format} not reviewed</p>
+	</a>
+
+	<a class="tool" href="orphans.php">
+		<h2>Orphans</h2>
+		<p>A data check: weblogs with no station, and station links to weblogs or stations that no longer exist.</p>
+	</a>
+
+</div>
+
+<h2 id="map-tools">Map tools</h2>
+
+<p class="meta">Older pages for drawing the map. They don't have the navigation above.</p>
+
+<div class="tools">
+
+	<a class="tool" href="map.htm">
+		<h2>Stations and lines</h2>
+		<p>Position each station on the tiled map, and edit the line connections between stations.</p>
+	</a>
+
+	<a class="tool" href="labels.htm">
+		<h2>Station labels</h2>
+		<p>Place each station's name label on the Google map.</p>
+		<p class="warn">Loads Google Maps over http without a key, so it may not load.</p>
+	</a>
+
+	<a class="tool" href="review.htm">
+		<h2>Click areas</h2>
+		<p>Shows the area you can click for each station on the Google map.</p>
+		<p class="warn">Loads Google Maps over http without a key, so it may not load.</p>
+	</a>
+
+</div>
+
+<h2>Not linked</h2>
+
+<ul class="meta scripts">
+	<li><code>import_stations.php</code> re-imports station locations from TfL's file each time it's opened, so it changes data.</li>
+	<li><code>find_in_block.php</code> lists the stations inside a block of the map (a helper for working on the map).</li>
+	<li><code>api.php</code> is what the map tools call to read and save.</li>
+	<li><code>cut.pl</code> is an old script for cutting map tiles, not a page.</li>
+</ul>
+
+{include file='inc_admin_foot.txt'}

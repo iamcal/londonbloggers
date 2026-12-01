@@ -1,0 +1,28 @@
+{include file='inc_admin_head.txt' admin_title='Orphans'}
+
+<h1>Orphans</h1>
+
+<p class="meta">Loose ends in the data. The last two are rows of <code>tube_weblog_stations</code>, by id.</p>
+
+<h2>Weblogs with no station ({$blogs_without_stations|count})</h2>
+{if $blogs_without_stations}
+<p>{foreach from=$blogs_without_stations item='id' name='ids'}<a href="/weblogs/{$id}/">{$id}</a>{if !$smarty.foreach.ids.last}, {/if}{/foreach}</p>
+{else}
+<p class="none">None</p>
+{/if}
+
+<h2>Links to weblogs that no longer exist ({$links_to_dead_weblogs|count})</h2>
+{if $links_to_dead_weblogs}
+<p>{$links_to_dead_weblogs|join:', '}</p>
+{else}
+<p class="none">None</p>
+{/if}
+
+<h2>Links to stations that no longer exist ({$links_to_dead_stations|count})</h2>
+{if $links_to_dead_stations}
+<p>{$links_to_dead_stations|join:', '}</p>
+{else}
+<p class="none">None</p>
+{/if}
+
+{include file='inc_admin_foot.txt'}

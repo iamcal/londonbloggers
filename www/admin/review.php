@@ -1,12 +1,16 @@
 <?php
 	include("../../include/init.php");
 
+	loadlib('admin');
+
 
 	#
 	# approve a batch?
 	#
 
 	if ($_POST['ids'] ?? null){
+
+		admin_check_origin();
 
 		$ids = explode(',', $_POST['ids']);
 
@@ -56,6 +60,9 @@
 	$smarty->assign('rows', $rows);
 	$smarty->assign('ids', implode(',', $ids));
 	$smarty->assign('count', $count);
+	$smarty->assign('done', !empty($_GET['done']));
+
+	admin_page('review');
 
 
 	#
