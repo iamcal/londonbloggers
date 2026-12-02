@@ -10,11 +10,6 @@
 	# page's "Spam" does), which closes them.
 	#
 
-	$statuses = array(
-		'dismiss'	=> 'dismissed',
-		'remove'	=> 'removed',
-	);
-
 	if (($_SERVER['REQUEST_METHOD'] ?? '') == 'POST'){
 
 		admin_check_origin();
@@ -25,22 +20,17 @@
 		# the newest report on the page, so that one which arrived since isn't dismissed unseen
 		$max_id = intval($_POST['max_id'] ?? 0);
 
-		if ($weblog_id && is_string($action) && isset($statuses[$action])){
+		if ($weblog_id && $action === 'remove'){
 
-			$where = "weblog_id=$weblog_id AND status='open'";
+			admin_delete_weblog($weblog_id);
+		}
 
-			if ($action == 'remove'){
-
-				db_write("DELETE FROM tube_weblog_stations WHERE weblog_id=$weblog_id");
-				db_write("DELETE FROM tube_weblogs WHERE id=$weblog_id");
-			}else{
-				$where .= " AND id<=$max_id";
-			}
+		if ($weblog_id && $action === 'dismiss'){
 
 			db_update('tube_weblog_reports', array(
-				'status'	=> $statuses[$action],
+				'status'	=> 'dismissed',
 				'date_closed'	=> time(),
-			), $where);
+			), "weblog_id=$weblog_id AND status='open' AND id<=$max_id");
 		}
 
 		header("Location: reports.php?done=$weblog_id");

@@ -26,3 +26,23 @@
 
 		if ($origin !== 'https://'.parse_url($GLOBALS['cfg']['abs_root_url'], PHP_URL_HOST)) error_403();
 	}
+
+	#########################################################################################
+
+	#
+	# Deletes a weblog, as spam: the review page's "Spam" and the reports page's "Remove the
+	# weblog". Its station links go too, and any open reports of it are closed as removed.
+	#
+
+	function admin_delete_weblog($id){
+
+		$id = intval($id);
+
+		db_write("DELETE FROM tube_weblog_stations WHERE weblog_id=$id");
+		db_write("DELETE FROM tube_weblogs WHERE id=$id");
+
+		db_update('tube_weblog_reports', array(
+			'status'	=> 'removed',
+			'date_closed'	=> time(),
+		), "weblog_id=$id AND status='open'");
+	}
