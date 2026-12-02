@@ -1,42 +1,182 @@
 {include file='inc_admin_head.txt' admin_title='Review queue'}
-<script>{literal}
-
-function highlight(name, col){
-	document.getElementById(name).style.backgroundColor = col;
-}
-
-</script>{/literal}
 
 <h1>Review queue</h1>
 
-{if $done}
-<p class="done">Saved the last batch.</p>
-{/if}
+<p><span id="count">{$count|number_format}</span> weblogs not yet marked OK, the newest first. Each click saves straight away: <b>OK</b> marks the weblog reviewed, and <b>Spam</b> deletes it after 5 seconds, which you can undo until then. More load as you scroll.</p>
 
-<p>{$count|number_format} weblogs not yet marked OK, the newest first. Spam deletes the weblog.</p>
+<div id="feed" data-count="{$count}">
+{include file='inc_admin_review_rows.txt'}
+</div>
 
-<form action="review.php" method="post">
-<input type="hidden" name="ids" value="{$ids}" />
+<p id="more" class="meta">{if $rows}Loading more&hellip;{else}Nothing left to review.{/if}</p>
 
-<table>
-{foreach from=$rows item='row'}
-	<tr id="row{$row.id}">
-		<td>
-			<b>{$row.blog_name|escape}</b> (<a href="/weblogs/{$row.id}/">weblog {$row.id}</a>)<br />
-			<a href="{$row.blog_url|escape}" rel="noreferrer nofollow">{$row.blog_url|escape}</a><br />
-			<span class="meta">By {$row.name|escape}, added {'Y-m-d'|date:$row.date_create}. Stations: {$row.stations|join:', '}</span>
-		</td>
-		<td width="300">{$row.about|truncate:200:'...'|escape|default:'&nbsp;'}</td>
-		<td style="white-space: nowrap">
-			<input type="radio" name="ok{$row.id}" id="ok{$row.id}-1" value="ok"   onclick="highlight('row{$row.id}', '#9f9')" /> <label for="ok{$row.id}-1" onclick="highlight('row{$row.id}', '#9f9')">OK</label><br />
-			<input type="radio" name="ok{$row.id}" id="ok{$row.id}-0" value="spam" onclick="highlight('row{$row.id}', '#f99')" /> <label for="ok{$row.id}-0" onclick="highlight('row{$row.id}', '#f99')">Spam</label>
-		</td>
-	</tr>
-{/foreach}
-</table>
+<script>{literal}
+(function(){
 
-<p><input type="submit" value="Save and show the next batch" /></p>
+	var SPAM_DELAY = 5000;
 
-</form>
+	var feed = document.getElementById('feed');
+	var more = document.getElementById('more');
+	var count = parseInt(feed.getAttribute('data-count'), 10);
+
+	// spam clicks not yet sent, by weblog id
+	var pending = {};
+
+	function setCount(delta){
+		count += delta;
+		document.getElementById('count').textContent = count.toLocaleString('en-US');
+	}
+
+	// the response is an error if not JSON saying ok, as when the login has expired and the
+	// request was redirected to the login page
+	function post(id, verdict, keepalive){
+		return fetch('review.php', {
+			method: 'POST',
+			body: new URLSearchParams({id: id, verdict: verdict}),
+			credentials: 'same-origin',
+			keepalive: !!keepalive
+		}).then(function(res){
+			if (res.redirected) throw new Error('signed out?');
+			if (!res.ok) throw new Error('error ' + res.status);
+			return res.json();
+		}).then(function(data){
+			if (!data.ok) throw new Error(data.error || 'not saved');
+		});
+	}
+
+	// a card's state: none, busy, ok, spam (waiting to delete), gone or error, with a message
+	// and maybe an Undo link; the OK and Spam buttons show only when it has no verdict
+	function show(card, state, message, undo){
+		card.className = 'weblog review' + (state ? ' is-' + state : '');
+		var verdictless = !state || state == 'error';
+		card.querySelectorAll('button[data-verdict]').forEach(function(b){ b.hidden = !verdictless; });
+
+		var status = card.querySelector('.status');
+		status.textContent = message || '';
+		if (undo){
+			var b = document.createElement('button');
+			b.type = 'button';
+			b.className = 'link';
+			b.setAttribute('data-undo', undo);
+			b.textContent = 'Undo';
+			status.appendChild(document.createTextNode(' '));
+			status.appendChild(b);
+		}
+	}
+
+	function failed(card, err){
+		show(card, 'error', "Couldn't save that (" + err.message + '). If you were signed out, reload the page.');
+	}
+
+	function sendSpam(card, keepalive){
+		var id = card.getAttribute('data-id');
+		clearTimeout(pending[id]);
+		delete pending[id];
+		show(card, 'busy', 'Deleting…');
+		post(id, 'spam', keepalive).then(function(){
+			setCount(-1);
+			show(card, 'gone', 'Deleted as spam.');
+		}, function(err){ failed(card, err); });
+	}
+
+	feed.addEventListener('click', function(e){
+		var btn = e.target.closest('button');
+		if (!btn) return;
+		var card = btn.closest('.review');
+		var id = card.getAttribute('data-id');
+		var verdict = btn.getAttribute('data-verdict');
+		var undo = btn.getAttribute('data-undo');
+
+		if (verdict == 'ok'){
+			show(card, 'busy', 'Saving…');
+			post(id, 'ok').then(function(){
+				setCount(-1);
+				show(card, 'ok', 'Marked OK.', 'ok');
+			}, function(err){ failed(card, err); });
+		}
+
+		if (verdict == 'spam'){
+			show(card, 'spam', 'Deleting as spam in 5 seconds.', 'spam');
+			pending[id] = setTimeout(function(){ sendSpam(card); }, SPAM_DELAY);
+		}
+
+		if (undo == 'spam'){
+			clearTimeout(pending[id]);
+			delete pending[id];
+			show(card, null);
+		}
+
+		if (undo == 'ok'){
+			show(card, 'busy', 'Undoing…');
+			post(id, 'unreview').then(function(){
+				setCount(1);
+				show(card, null);
+			}, function(err){ failed(card, err); });
+		}
+	});
+
+	// leaving the page sends the spam clicks still waiting, rather than dropping them
+	window.addEventListener('pagehide', function(){
+		Object.keys(pending).forEach(function(id){
+			sendSpam(document.getElementById('weblog' + id), true);
+		});
+	});
+
+
+	//
+	// the endless feed: fetch the batch after the last card when the end of the list comes near
+	//
+
+	var loading = false;
+	var finished = !feed.querySelector('.review');
+
+	function loadMore(){
+		if (loading || finished) return;
+		var cards = feed.querySelectorAll('.review');
+		var after = cards[cards.length - 1].getAttribute('data-after');
+
+		loading = true;
+		more.textContent = 'Loading more…';
+
+		fetch('review.php?after=' + encodeURIComponent(after), {credentials: 'same-origin'}).then(function(res){
+			if (res.redirected) throw new Error('signed out?');
+			if (!res.ok) throw new Error('error ' + res.status);
+			return res.text();
+		}).then(function(html){
+			loading = false;
+			var box = document.createElement('div');
+			box.innerHTML = html;
+			var added = box.querySelectorAll('.review');
+			if (!added.length){
+				finished = true;
+				observer.disconnect();
+				more.textContent = "That's all of them.";
+				return;
+			}
+			added.forEach(function(card){
+				if (!document.getElementById(card.id)) feed.appendChild(card);
+			});
+			// observing again reports at once whether the end is still in reach
+			observer.unobserve(more);
+			observer.observe(more);
+		}).catch(function(err){
+			loading = false;
+			more.textContent = "Couldn't load more (" + err.message + '). ';
+			var b = document.createElement('button');
+			b.type = 'button';
+			b.className = 'link';
+			b.textContent = 'Try again';
+			b.addEventListener('click', loadMore);
+			more.appendChild(b);
+		});
+	}
+
+	var observer = new IntersectionObserver(function(entries){
+		if (entries[0].isIntersecting) loadMore();
+	}, {rootMargin: '0px 0px 800px 0px'});
+
+	if (!finished) observer.observe(more);
+})();
+{/literal}</script>
 
 {include file='inc_admin_foot.txt'}

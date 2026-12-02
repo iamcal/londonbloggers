@@ -24,7 +24,7 @@
 
 	<a class="tool" href="review.php">
 		<h2>Review queue</h2>
-		<p>Weblogs not yet marked OK, newest first, 20 at a time. Mark each OK, or Spam, which deletes it.</p>
+		<p>Weblogs not yet marked OK, newest first, in one long scrolling list. Each OK or Spam saves as you click; Spam deletes the weblog.</p>
 		<p class="stat">{$unreviewed|number_format} not reviewed</p>
 	</a>
 

@@ -1,0 +1,18 @@
+{foreach from=$rows item='row'}
+<div class="weblog review" id="weblog{$row.id}" data-id="{$row.id}" data-after="{$row.date_create}_{$row.id}">
+	<h2>{$row.blog_name|escape} <span class="meta">(<a href="/weblogs/{$row.id}/">weblog {$row.id}</a>)</span></h2>
+	<p>
+		<a href="{$row.blog_url|escape}" rel="noreferrer nofollow">{$row.blog_url|escape}</a><br />
+		<span class="meta">By {$row.name|escape}, {if $row.date_create}added {'Y-m-d'|date:$row.date_create}{else}date added unknown{/if}.
+		{if $row.stations}Stations: {foreach from=$row.stations item='s' name='st'}<a href="/stations/{$s.id}/">{$s.name|escape}</a>{if !$smarty.foreach.st.last}, {/if}{/foreach}{else}No stations.{/if}</span>
+	</p>
+{if $row.about}
+	<p>{$row.about|truncate:300|escape}</p>
+{/if}
+	<div class="verdict">
+		<button type="button" data-verdict="ok">OK</button>
+		<button type="button" data-verdict="spam">Spam</button>
+		<span class="status" aria-live="polite"></span>
+	</div>
+</div>
+{/foreach}

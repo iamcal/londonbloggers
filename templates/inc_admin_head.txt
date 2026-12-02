@@ -31,6 +31,14 @@ td.when { white-space: nowrap; width: 9em; }
 .weblog { border: 1px solid #ccc; margin: 1em 0; padding: 0 1em 1em; }
 .weblog h2 { font-size: 16px; }
 button { margin-right: 1em; }
+
+.review.is-ok { background: #e9f6e9; border-color: #8c8; }
+.review.is-spam, .review.is-gone { background: #fbeaea; border-color: #d88; }
+.review.is-gone { opacity: 0.6; }
+.review.is-error .status { color: #b00; }
+.verdict { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.verdict button[data-verdict] { font-size: 15px; padding: 6px 20px; margin: 0; }
+button.link { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: #1a5fb4; text-decoration: underline; cursor: pointer; }
 {/literal}</style>
 </head>
 <body>
