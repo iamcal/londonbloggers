@@ -7,7 +7,28 @@
 		<p>This page lists all weblogs in the directory, arranged by when they were added.</p>
 		<p>You can also <a href="/stations/">browse by station</a> and <a href="/lines/">by line</a>.</p>
 
-		<img src="{$spark_url}" width="{$spark_w}" width="{$spark_h}" alt="Weblogs added over time" />
+{if $spark_months}
+		<svg class="spark" width="{$spark_w}" height="{$spark_svg_h}" viewBox="0 0 {$spark_w} {$spark_svg_h}" aria-labelledby="spark-title" style="display: block; max-width: 100%; height: auto; margin-top: 1em">
+			<title id="spark-title">Weblogs added each month, {$spark_from|escape} to {$spark_to|escape}</title>
+			<style>{literal}
+				.spark .hit { fill: #113B92; fill-opacity: 0; }
+				.spark a:hover .hit, .spark a:focus .hit, .spark .hit:hover { fill-opacity: 0.15; }
+			{/literal}</style>
+{foreach from=$spark_ticks item='t'}
+			<line x1="{$t.x}" y1="0" x2="{$t.x}" y2="{$spark_h}" stroke="#e3e3e3" stroke-width="1" />
+{if $t.year}			<text x="{$t.x}" y="{$spark_label_y}"text-anchor="middle" font-size="10" fill="#767676">{$t.year}</text>
+{/if}
+{/foreach}
+			<path d="{$spark_area}" fill="#113B92" fill-opacity="0.2" />
+			<path d="{$spark_line}" fill="none" stroke="#113B92" stroke-width="1.5" stroke-linejoin="round" />
+{foreach from=$spark_months item='row'}
+{if $row.num}			<a href="/weblogs/{$row.link}/"><rect class="hit" x="{$row.hit_x}" y="0" width="{$row.hit_w}" height="{$spark_h}"><title>{$row.label|escape}: {$row.num} weblog{if $row.num != 1}s{/if}</title></rect></a>
+{else}			<rect class="hit" x="{$row.hit_x}" y="0" width="{$row.hit_w}" height="{$spark_h}"><title>{$row.label|escape}: none</title></rect>
+{/if}
+{/foreach}
+		</svg>
+		<p style="font-size: 12px; color: #767676; margin-top: 4px">Weblogs added each month. {$spark_first|escape}, when the directory started with {$spark_first_num|number_format} weblogs, is left out. Point at a month to see how many; click it to see them.</p>
+{/if}
 	</div>
 
 {section name='i' start=1 loop=4}
