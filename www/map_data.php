@@ -20,25 +20,29 @@
 		$ys = array();
 
 		#
-		# offset, because these positions were set with our old map
+		# positions are pixels on the map image (images/t2/big.gif). a station with no label isn't
+		# drawn on that map (it opened later, or is past the edge), so it gets a position for its
+		# pin but nothing to click
 		#
+
+		$drawn = is_array($location['label'] ?? null);
 
 		if (is_array($location['centers'] ?? null)){
 
-			foreach (array_keys($location['centers']) as $k){
-				$location['centers'][$k][0] -= 76;
-				$location['centers'][$k][1] -= 110;
+			foreach ($location['centers'] as $center){
 
-				$xs[] = $location['centers'][$k][0];
-				$ys[] = $location['centers'][$k][1];
+				$xs[] = $center[0];
+				$ys[] = $center[1];
 
-				$x = $location['centers'][$k][0] - $half_box;
-				$y = $location['centers'][$k][1] - $half_box;
-				$click_boxes[] = array($x, $y, $x+$box_size, $y+$box_size, $row['id']);
+				if ($drawn){
+					$x = $center[0] - $half_box;
+					$y = $center[1] - $half_box;
+					$click_boxes[] = array($x, $y, $x+$box_size, $y+$box_size, $row['id']);
+				}
 			}
 		}
 
-		if (is_array($location['label'] ?? null)){
+		if ($drawn){
 
 			$l = $location['label'];
 			$click_boxes[] = array($l['l'], $l['t'], $l['r'], $l['b'], $row['id']);

@@ -19,7 +19,7 @@
 		$data[$row['id']] = $row;
 
 		$max_x = max($max_x, $row['location']['label']['r'] ?? 0);
-		$max_y = max($max_x, $row['location']['label']['b'] ?? 0);
+		$max_y = max($max_y, $row['location']['label']['b'] ?? 0);
 	}
 ?>
 <html>
@@ -42,28 +42,29 @@ window.onload = function(){
 		var s = stations[i];
 		//console.log(s);
 
-		var lbl = document.createElement('DIV');
-		lbl.style.position = 'absolute';
-		lbl.style.left = s.location.label.l + 'px';
-		lbl.style.top = s.location.label.t + 'px';
-		lbl.style.width = (s.location.label.r - s.location.label.l) + 'px';
-		lbl.style.height = (s.location.label.b - s.location.label.t) + 'px';
-		lbl.style.backgroundColor = 'rgba(100,100,255,0.5)';
-		lbl.style.fontFamily = 'Arial';
-		lbl.appendChild(document.createTextNode(s.name));
+		// stations not drawn on this map (opened later, or past its edge) have no label
+		if (s.location.label){
+			var lbl = document.createElement('DIV');
+			lbl.style.position = 'absolute';
+			lbl.style.left = s.location.label.l + 'px';
+			lbl.style.top = s.location.label.t + 'px';
+			lbl.style.width = (s.location.label.r - s.location.label.l) + 'px';
+			lbl.style.height = (s.location.label.b - s.location.label.t) + 'px';
+			lbl.style.backgroundColor = 'rgba(100,100,255,0.5)';
+			lbl.style.fontFamily = 'Arial';
+			lbl.appendChild(document.createTextNode(s.name));
 
-		d.appendChild(lbl);
+			d.appendChild(lbl);
+		}
 
 		for (var j=0; j<s.location.centers.length; j++){
 			var c = s.location.centers[j];
 
 			var dot = document.createElement('DIV');
 			dot.style.position = 'absolute';
-			// the map_data.php file also uses these offset (-76, -110) for the centers only,
-			// not for the labels. evidently they came from different maps to begin with!!
-			// (or perhaps just offset differently)
-			dot.style.left = (c[0]-(76+r)) + 'px';
-			dot.style.top = (c[1]-(110+r)) + 'px';
+			// labels and centers are both pixels on big.gif, the image the tiles are made from
+			dot.style.left = (c[0]-r) + 'px';
+			dot.style.top = (c[1]-r) + 'px';
 			dot.style.width = (r+r) + 'px';
 			dot.style.height = (r+r) + 'px';
 			dot.style.backgroundColor = 'rgba(255,100,100,1)';
@@ -79,7 +80,7 @@ window.onload = function(){
 <body>
 
 <div id="wrapper" style="position: relative">
-	<img src="images/src/bigger.png"/>
+	<img src="images/t2/big.gif"/>
 </div>
 
 </body>

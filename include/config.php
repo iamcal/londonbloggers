@@ -37,4 +37,4 @@
 		$GLOBALS['cfg'][$recaptcha_key] = is_file($recaptcha_file) ? trim(file_get_contents($recaptcha_file)) : '';
 	}
 
-	$GLOBALS['cfg']['data_rev'] = 2;
+	$GLOBALS['cfg']['data_rev'] = 3;
