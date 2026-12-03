@@ -2,7 +2,7 @@
 window.onload = function(){ldelim}
 	accept_station_clicks = false;
 	initialize();
-	g_marker_image = 'http://chart.apis.google.com/chart?chst=d_map_pin_letter&chld=+|{'#'|str_replace:'':$line.color}';
+	g_marker_color = '{$line.color|escape:'javascript'}';
 	create_markers([{$station_ids|join:', '}]);
 {rdelim}
 {/capture}

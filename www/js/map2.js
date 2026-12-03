@@ -10,7 +10,7 @@ var map_config = {
 var weblog_counts = {};
 var accept_station_clicks = true;
 var g_this_station = null;
-var g_marker_image = null;
+var g_marker_color = null;
 
 //
 // a very simple projection
@@ -283,14 +283,32 @@ function clear_markers(){
 	markers = [];
 }
 
+// a map pin in the given color (a line's), drawn here as SVG; these used to come from Google's
+// image charts service, which has been shut down
+function marker_icon(color){
+
+	if (!/^#[0-9a-fA-F]{6}$/.test(color)) color = '#EA4335';
+
+	var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="36" viewBox="0 0 24 36">'
+		+ '<path d="M12 1C5.9 1 1 5.9 1 12c0 8.3 11 23 11 23s11-14.7 11-23C23 5.9 18.1 1 12 1z"'
+		+ ' fill="' + color + '" stroke="#222" stroke-width="1.5"/>'
+		+ '<circle cx="12" cy="12" r="4.5" fill="#fff" stroke="#222" stroke-width="1"/>'
+		+ '</svg>';
+
+	return {
+		url: 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg),
+		scaledSize: new google.maps.Size(24, 36),
+		anchor: new google.maps.Point(12, 35)
+	};
+}
+
 function create_markers(stations){
 
 	clear_markers();
 
 	var xs = [];
 	var ys = [];
-	var marker_img = new google.maps.MarkerImage(g_marker_image);
-	var shadow_img = new google.maps.MarkerImage('http://chart.apis.google.com/chart?chst=d_map_pin_shadow');
+	var icon = g_marker_color ? marker_icon(g_marker_color) : null;
 
 	for (var i=0; i<stations.length; i++){
 
@@ -306,10 +324,7 @@ function create_markers(stations){
 			title: station.name
 		});
 
-		if (g_marker_image){
-			marker.setIcon(marker_img);
-			marker.setShadow(shadow_img);
-		}
+		if (icon) marker.setIcon(icon);
 
 		google.maps.event.addListener(marker, 'click', function(){
 			var cid = id;
