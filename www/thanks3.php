@@ -1,23 +1,9 @@
 <?php
-	include("includes/init.txt");
+	#
+	# The page shown after mailing out login details, in the first version of the site. Old
+	# links go to /edit/, where logging in (and resetting a password) now happens.
+	# Its includes are gone, so it showed warnings with server paths. The original is in git (7135d3c).
+	#
 
-	include("includes/head.txt");
-?>
-
-		<td colspan="3">
-			<div class="padded">
-
-				<h1>Thanks!</h1>
-				<br />
-
-				Your login details have been mailed to you at <?=$email?>.<br />
-				<br />
-				To log in, <a href="edit.php?email=<?=$email?>&station=<?=$station?>">click here</a>.<br />
-
-
-			</div>
-		</td>
-
-<?php
-	include("includes/foot.txt");
-?>
+	header('Location: /edit/', true, 301);
+	exit;

@@ -1,31 +1,11 @@
 <?php
-	include("includes/init.txt");
+	#
+	# The page shown after adding a weblog, in the first version of the site. Old links go to
+	# the weblog's page, or the home page.
+	# Its includes are gone, so it showed warnings with server paths. The original is in git (7135d3c).
+	#
 
-	include("includes/head.txt");
-?>
+	$id = intval($_GET['id'] ?? 0);
 
-		<td colspan="3">
-			<div class="padded">
-
-				<h1>Thanks!</h1>
-				<br />
-
-				Thanks for adding your weblog to the directory.<br />
-				<br />
-				To see your weblog listing, <a href="station.php?id=<?=$station?>">click here</a>.<br />
-				<br />
-				To return to the main map, <a href="./">click here</a>.<br />
-				<br />
-				To add more stations to your weblog, <a href="edit.php">click here</a>.<br />
-				<br />
-				<br />
-
-<?php insert_user_browse_code($id); ?>
-
-			</div>
-		</td>
-
-
-<?php
-	include("includes/foot.txt");
-?>
+	header('Location: '.($id > 0 ? "/weblogs/$id/" : '/'), true, 301);
+	exit;
