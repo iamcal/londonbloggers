@@ -89,7 +89,7 @@
 	# figure out some global flags
 	#
 
-	$this_is_apache		= strlen($_SERVER['REQUEST_URI'] ?? null) ? 1 : 0;
+	$this_is_apache		= strlen($_SERVER['REQUEST_URI'] ?? '') ? 1 : 0;
 	$this_is_shell		= ($_SERVER['SHELL'] ?? null) ? 1 : 0;
 	$this_is_webpage	= $this_is_apache && !($this_is_api ?? null) ? 1 : 0;
 
